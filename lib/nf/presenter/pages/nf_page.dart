@@ -20,7 +20,7 @@ class _NfPageState extends State<NfPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: _buildAppBar(),
+      appBar: _buildAppBar(controller),
       floatingActionButton: _buildFABs(controller),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -59,6 +59,7 @@ class _NfPageState extends State<NfPage> {
                   return Column(
                     children: [
                       ItemWidget(
+                        key: ValueKey(item.id),
                         onChanged: () => controller.notfyListners(),
                         total: 0,
                         qtd: item.qtd,
@@ -81,7 +82,7 @@ class _NfPageState extends State<NfPage> {
     );
   }
 
-  PreferredSizeWidget _buildAppBar() {
+  PreferredSizeWidget _buildAppBar(NfController controller) {
     return PreferredSize(
       preferredSize: const Size.fromHeight(64),
       child: Container(
@@ -103,6 +104,13 @@ class _NfPageState extends State<NfPage> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.delete_sweep_rounded, color: Colors.white),
+              tooltip: 'Limpar tudo',
+              onPressed: () => _confirmClearAll(controller),
+            ),
+          ],
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -290,6 +298,47 @@ class _NfPageState extends State<NfPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _confirmClearAll(NfController controller) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Limpar tudo?',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: const Text(
+          'Todos os dados do cliente e itens da ordem de serviço serão apagados.',
+          style: TextStyle(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Limpar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await controller.clearAll();
+    }
   }
 
   Widget _buildFABs(NfController controller) {

@@ -39,29 +39,30 @@ class NfController extends ChangeNotifier {
     notifyListeners();
   }
 
-  String totalItemPrice(ItemEntity item) {
-    final value = int.parse(item.qtd.text.isEmpty ? '0' : item.qtd.text) *
-        double.parse(
-          item.price.text
+  double _parsePrice(String text) {
+    return double.tryParse(
+          text
               .replaceAll('R\$', '')
               .replaceAll(' ', '')
               .replaceAll('.', '')
               .replaceAll(',', '.'),
-        );
-    return formatter.format(value);
+        ) ??
+        0.0;
+  }
+
+  double _itemSubtotal(ItemEntity item) {
+    final qtd = int.tryParse(item.qtd.text.isEmpty ? '0' : item.qtd.text) ?? 0;
+    return qtd * _parsePrice(item.price.text);
+  }
+
+  String totalItemPrice(ItemEntity item) {
+    return formatter.format(_itemSubtotal(item));
   }
 
   Future<void> gettotalNF(List<ItemEntity> items) async {
     double value = 0.0;
     for (var item in items) {
-      value += int.parse(item.qtd.text.isEmpty ? '0' : item.qtd.text) *
-          double.parse(
-            item.price.text
-                .replaceAll('R\$', '')
-                .replaceAll(' ', '')
-                .replaceAll('.', '')
-                .replaceAll(',', '.'),
-          );
+      value += _itemSubtotal(item);
     }
     totalNF = formatter.format(value);
     notifyListeners();
@@ -73,6 +74,17 @@ class NfController extends ChangeNotifier {
 
   Future<void> delete(int id) async {
     itens.removeWhere((element) => element.id == id);
+    await gettotalNF(itens);
+  }
+
+  Future<void> clearAll() async {
+    name.clear();
+    contact.clear();
+    placa.clear();
+    veiculo.clear();
+    km.clear();
+    itens.clear();
+    totalNF = '';
     notifyListeners();
   }
 
