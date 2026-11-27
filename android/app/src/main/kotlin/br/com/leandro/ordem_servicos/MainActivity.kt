@@ -1,4 +1,4 @@
-package br.com.leandro.ordem_servicos
+package br.com.ordem_servicos
 
 import io.flutter.embedding.android.FlutterActivity
 

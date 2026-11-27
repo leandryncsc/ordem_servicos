@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="br.com.leandro.ordem_servicos">
+    package="br.com.ordem_servicos">
    <application
         android:label="ordem_servicos"
         android:name="${applicationName}"

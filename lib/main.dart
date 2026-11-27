@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ordem_servicos/core/services/share/share_service.dart';
+import 'package:ordem_servicos/core/theme/app_theme.dart';
 import 'package:ordem_servicos/nf/domain/usecases/share_document/share_nf_usecase.dart';
 import 'package:ordem_servicos/nf/extenal/datasource/share_nf_datasource.dart';
 import 'package:ordem_servicos/nf/infra/repositorys/share_nf_repository.dart';
@@ -28,10 +29,8 @@ class MyApp extends StatelessWidget {
       ),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Flutter Demo',
-        theme: ThemeData(
-          primarySwatch: Colors.blue,
-        ),
+        title: 'Autos - Ordem de Serviço',
+        theme: AppTheme.theme,
         home: const NfPage(),
       ),
     );

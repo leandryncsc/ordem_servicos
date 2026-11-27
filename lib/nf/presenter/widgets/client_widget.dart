@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:ordem_servicos/core/theme/app_theme.dart';
 
 import '../../../core/utils/formatters.dart';
 
@@ -25,129 +26,139 @@ class ClientWidget extends StatefulWidget {
 class _ClientWidgetState extends State<ClientWidget> {
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context).size;
-    return Padding(
-      padding: const EdgeInsets.all(5),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.grey[300],
-          borderRadius: BorderRadius.circular(5),
-        ),
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: AppColors.divider, width: 1),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
-              child: SizedBox(
-                width: mediaQuery.width * 0.8,
-                child: TextFormField(
-                  decoration: const InputDecoration(
-                    labelText: 'Nome',
-                  ),
-                  controller: widget.name,
-                  keyboardType: TextInputType.text,
-                  onChanged: (value) {
-                    setState(() {});
-                  },
-                  style: TextStyle(
-                      color: Colors.black, fontSize: mediaQuery.width * 0.035),
-                ),
-              ),
+            // Nome - ocupa largura total
+            _buildField(
+              controller: widget.name,
+              label: 'Nome do Cliente',
+              icon: Icons.person_rounded,
+              keyboardType: TextInputType.text,
             ),
-            const SizedBox(height: 5),
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
-              child: SizedBox(
-                width: mediaQuery.width * 0.4,
-                child: TextFormField(
-                  decoration: const InputDecoration(
-                    labelText: 'Contato',
-                  ),
-                  controller: widget.contact,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    TelephoneMask(),
-                  ],
-                  onChanged: (value) {
-                    setState(() {});
-                  },
-                  keyboardType: TextInputType.number,
-                  style: TextStyle(
-                      color: Colors.black, fontSize: mediaQuery.width * 0.035),
-                ),
-              ),
+            const SizedBox(height: 12),
+            // Contato
+            _buildField(
+              controller: widget.contact,
+              label: 'Contato / Telefone',
+              icon: Icons.phone_rounded,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                TelephoneMask(),
+              ],
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 12),
+            // Segunda linha: veículo + placa + km
             Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 8.0, horizontal: 8.0),
-                  child: SizedBox(
-                    width: mediaQuery.width * 0.35,
-                    child: TextFormField(
-                      decoration: const InputDecoration(
-                        labelText: 'Veiculo',
-                      ),
-                      controller: widget.veiculo,
-                      keyboardType: TextInputType.text,
-                      onChanged: (value) {
-                        setState(() {});
-                      },
-                      style: TextStyle(
-                          color: Colors.black,
-                          fontSize: mediaQuery.width * 0.035),
-                    ),
+                Expanded(
+                  flex: 4,
+                  child: _buildField(
+                    controller: widget.veiculo,
+                    label: 'Veículo',
+                    icon: Icons.directions_car_rounded,
+                    keyboardType: TextInputType.text,
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 8.0, horizontal: 8.0),
-                  child: SizedBox(
-                    width: mediaQuery.width * 0.17,
-                    child: TextFormField(
-                      decoration: const InputDecoration(
-                        labelText: 'Placa',
-                      ),
-                      controller: widget.placa,
-                      onChanged: (value) {
-                        setState(() {});
-                      },
-                      keyboardType: TextInputType.text,
-                      style: TextStyle(
-                          color: Colors.black,
-                          fontSize: mediaQuery.width * 0.035),
-                    ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 3,
+                  child: _buildField(
+                    controller: widget.placa,
+                    label: 'Placa',
+                    icon: Icons.confirmation_number_outlined,
+                    keyboardType: TextInputType.text,
+                    textCapitalization: TextCapitalization.characters,
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 8.0, horizontal: 8.0),
-                  child: SizedBox(
-                    width: mediaQuery.width * 0.2,
-                    child: TextFormField(
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
-                      decoration: const InputDecoration(
-                        labelText: 'km',
-                      ),
-                      controller: widget.km,
-                      onChanged: (value) {
-                        setState(() {});
-                      },
-                      keyboardType: TextInputType.number,
-                      style: TextStyle(
-                          color: Colors.black,
-                          fontSize: mediaQuery.width * 0.035),
-                    ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 3,
+                  child: _buildField(
+                    controller: widget.km,
+                    label: 'KM',
+                    icon: Icons.speed_rounded,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
                   ),
                 ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+    TextCapitalization textCapitalization = TextCapitalization.none,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      textCapitalization: textCapitalization,
+      onChanged: (_) => setState(() {}),
+      style: const TextStyle(
+        color: AppColors.textPrimary,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(left: 10, right: 6),
+          child: Icon(icon, color: AppColors.primary, size: 18),
+        ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 36),
+        filled: true,
+        fillColor: AppColors.surfaceVariant,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.divider, width: 1.2),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+        ),
+        labelStyle: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
+        floatingLabelStyle: const TextStyle(
+          color: AppColors.primary,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
