@@ -1,4 +1,3 @@
-// ignore: implementation_imports
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -11,7 +10,6 @@ class CurrencyInputFormatter extends TextInputFormatter {
     }
 
     double value = double.parse(newValue.text);
-
     String newText = formatter.format(value / 100);
 
     return newValue.copyWith(
@@ -20,9 +18,8 @@ class CurrencyInputFormatter extends TextInputFormatter {
   }
 }
 
-final formatter = NumberFormat.simpleCurrency(locale: 'pt_Br');
+final formatter = NumberFormat.simpleCurrency(locale: 'pt_BR');
 
-/// Formata o valor do campo com a mascara de CPF `XXX.XXX.XXX-XX`
 class TelefoneInputFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
@@ -33,12 +30,11 @@ class TelefoneInputFormatter extends TextInputFormatter {
     final newText = StringBuffer();
 
     if (newValueLength == 11) {
-      if (newValue.text.toString()[2] != '9') {
+      if (newValue.text[2] != '9') {
         return oldValue;
       }
     }
 
-    /// Verifica o tamanho máximo do campo.
     if (newValueLength > 11) {
       return oldValue;
     }
@@ -48,18 +44,18 @@ class TelefoneInputFormatter extends TextInputFormatter {
     }
 
     if (newValueLength >= 3) {
-      newText.write(newValue.text.substring(0, substrIndex = 2) + ') ');
+      newText.write('${newValue.text.substring(0, substrIndex = 2)}) ');
       if (newValue.selection.end >= 2) selectionIndex += 2;
     }
 
     if (newValue.text.length == 11) {
       if (newValueLength >= 8) {
-        newText.write(newValue.text.substring(2, substrIndex = 7) + '-');
+        newText.write('${newValue.text.substring(2, substrIndex = 7)}-');
         if (newValue.selection.end >= 7) selectionIndex++;
       }
     } else {
       if (newValueLength >= 7) {
-        newText.write(newValue.text.substring(2, substrIndex = 6) + '-');
+        newText.write('${newValue.text.substring(2, substrIndex = 6)}-');
         if (newValue.selection.end >= 6) selectionIndex++;
       }
     }
@@ -81,7 +77,6 @@ class TelephoneMask extends TelefoneInputFormatter {
       TextEditingValue oldValue, TextEditingValue newValue) {
     final value = FilteringTextInputFormatter.digitsOnly
         .formatEditUpdate(oldValue, newValue);
-
     return super.formatEditUpdate(oldValue, value);
   }
 }

@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:flutter/cupertino.dart';
 
 import '../../../core/params/params.dart';
 import '../../../core/utils/formatters.dart';
@@ -41,30 +40,31 @@ class NfController extends ChangeNotifier {
   }
 
   String totalItemPrice(ItemEntity item) {
-    final value = int.parse(item.qtd.text == '' ? '0' : item.qtd.text) *
+    final value = int.parse(item.qtd.text.isEmpty ? '0' : item.qtd.text) *
         double.parse(
           item.price.text
               .replaceAll('R\$', '')
+              .replaceAll(' ', '')
               .replaceAll('.', '')
               .replaceAll(',', '.'),
         );
-
     return formatter.format(value);
   }
 
   Future<void> gettotalNF(List<ItemEntity> items) async {
     double value = 0.0;
     for (var item in items) {
-      value += int.parse(item.qtd.text == '' ? '0' : item.qtd.text) *
+      value += int.parse(item.qtd.text.isEmpty ? '0' : item.qtd.text) *
           double.parse(
             item.price.text
                 .replaceAll('R\$', '')
+                .replaceAll(' ', '')
                 .replaceAll('.', '')
                 .replaceAll(',', '.'),
           );
     }
     totalNF = formatter.format(value);
-    notfyListners();
+    notifyListeners();
   }
 
   Future<void> notfyListners() async {
@@ -81,13 +81,14 @@ class NfController extends ChangeNotifier {
 
     final logo = pw.MemoryImage(await _readImageData('logo.png'));
 
-    final textSyle = pw.TextStyle(
+    final textStyle = pw.TextStyle(
       fontSize: 14,
       fontWeight: pw.FontWeight.bold,
     );
 
     pdf.addPage(
       pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
         build: (pw.Context context) => [
           pw.Column(children: [
             pw.Image(logo),
@@ -112,17 +113,17 @@ class NfController extends ChangeNotifier {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text('Nome: ${name.text}', style: textSyle),
+                  pw.Text('Nome: ${name.text}', style: textStyle),
                   pw.SizedBox(height: 10),
-                  pw.Text('Contato: ${contact.text}', style: textSyle),
+                  pw.Text('Contato: ${contact.text}', style: textStyle),
                   pw.SizedBox(height: 10),
                   pw.Row(
                     children: [
-                      pw.Text('Veiculo: ${veiculo.text}', style: textSyle),
+                      pw.Text('Veículo: ${veiculo.text}', style: textStyle),
                       pw.SizedBox(width: 10),
-                      pw.Text('Placa: ${placa.text}', style: textSyle),
+                      pw.Text('Placa: ${placa.text}', style: textStyle),
                       pw.SizedBox(width: 10),
-                      pw.Text('KM: ${km.text}', style: textSyle),
+                      pw.Text('KM: ${km.text}', style: textStyle),
                     ],
                   ),
                 ],
@@ -131,7 +132,7 @@ class NfController extends ChangeNotifier {
             pw.SizedBox(height: 10),
             pw.ListView.builder(
               itemCount: itens.length,
-              itemBuilder: ((context, index) {
+              itemBuilder: (context, index) {
                 final item = itens[index];
                 return pw.Column(children: [
                   if (index == 0)
@@ -139,7 +140,7 @@ class NfController extends ChangeNotifier {
                       pw.Container(
                         width: double.infinity,
                         height: 2,
-                        color: PdfColors.black,
+                        color: PdfColors.indigo900,
                       ),
                       pw.SizedBox(height: 10),
                     ]),
@@ -147,133 +148,68 @@ class NfController extends ChangeNotifier {
                     pw.Row(
                         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                         children: [
-                          pw.Container(
-                            width: 50,
-                            decoration:
-                                pw.BoxDecoration(border: pw.Border.all()),
-                            child: pw.Center(
-                              child: pw.Text('Qtd', style: textSyle),
-                            ),
-                          ),
-                          pw.Container(
-                            width: 275,
-                            decoration:
-                                pw.BoxDecoration(border: pw.Border.all()),
-                            child: pw.Center(
-                              child: pw.Text('Descrição', style: textSyle),
-                            ),
-                          ),
+                          _headerCell('Qtd', 50, textStyle),
+                          _headerCell('Descrição', 275, textStyle),
                           pw.Row(children: [
-                            pw.Container(
-                              width: 77.5,
-                              padding: const pw.EdgeInsets.only(top: 2),
-                              decoration:
-                                  pw.BoxDecoration(border: pw.Border.all()),
-                              child: pw.Center(
-                                child: pw.Text(
-                                  'Preço Unit.',
-                                  style: pw.TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: pw.FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            pw.Container(
-                              padding: const pw.EdgeInsets.only(top: 2),
-                              width: 77.5,
-                              decoration:
-                                  pw.BoxDecoration(border: pw.Border.all()),
-                              child: pw.Center(
-                                child: pw.Text(
-                                  'Preço Total',
-                                  style: pw.TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: pw.FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ])
+                            _headerCell('Preço Unit.', 77.5, textStyle),
+                            _headerCell('Preço Total', 77.5, textStyle),
+                          ]),
                         ]),
                   pw.Row(
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
-                        pw.Container(
-                          width: 50,
-                          decoration: pw.BoxDecoration(border: pw.Border.all()),
-                          child: pw.Center(
-                            child: pw.Text(item.qtd.text, style: textSyle),
-                          ),
-                        ),
-                        pw.Container(
-                          width: 275,
-                          decoration: pw.BoxDecoration(border: pw.Border.all()),
-                          child: pw.Center(
-                            child:
-                                pw.Text(item.description.text, style: textSyle),
-                          ),
-                        ),
-                        pw.Row(
-                          children: [
-                            pw.Container(
-                              width: 77.5,
-                              decoration:
-                                  pw.BoxDecoration(border: pw.Border.all()),
-                              child: pw.Center(
-                                child: pw.Text(
-                                  formatter.format(
-                                    double.parse(
-                                      item.price.text
-                                          .replaceAll('R\$', '')
-                                          .replaceAll('.', '')
-                                          .replaceAll(',', '.'),
-                                    ),
-                                  ),
-                                  style: textSyle,
-                                ),
-                              ),
+                        _dataCell(item.qtd.text, 50, textStyle),
+                        _dataCell(item.description.text, 275, textStyle),
+                        pw.Row(children: [
+                          _dataCell(
+                            formatter.format(
+                              double.tryParse(
+                                    item.price.text
+                                        .replaceAll('R\$', '')
+                                        .replaceAll(' ', '')
+                                        .replaceAll('.', '')
+                                        .replaceAll(',', '.'),
+                                  ) ??
+                                  0.0,
                             ),
-                            pw.Container(
-                              width: 77.5,
-                              decoration:
-                                  pw.BoxDecoration(border: pw.Border.all()),
-                              child: pw.Center(
-                                child: pw.Text(
-                                  totalItemPrice(item),
-                                  style: textSyle,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                            77.5,
+                            textStyle,
+                          ),
+                          _dataCell(totalItemPrice(item), 77.5, textStyle),
+                        ]),
                       ]),
                   if (index == itens.length - 1)
                     pw.Column(children: [
                       pw.SizedBox(height: 10),
-                      pw.Center(
+                      pw.Container(
+                        alignment: pw.Alignment.centerRight,
+                        padding:
+                            const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                        decoration: const pw.BoxDecoration(
+                          color: PdfColors.indigo900,
+                        ),
                         child: pw.Text(
                           'TOTAL: $totalNF',
                           style: pw.TextStyle(
                             fontSize: 18,
                             fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.white,
                           ),
                         ),
                       ),
                     ]),
                 ]);
-              }),
-            )
+              },
+            ),
           ]),
         ],
       ),
     );
 
     final bytes = await pdf.save();
-
     final output = await getTemporaryDirectory();
     final file = await File(
-            '${output.path}/ficha-autos-${Random().nextInt(2424242424)}.pdf')
+            '${output.path}/os-autos-${Random().nextInt(2424242424)}.pdf')
         .writeAsBytes(bytes);
 
     await shareDocumentUsecase.call(
@@ -281,6 +217,27 @@ class NfController extends ChangeNotifier {
         filesPath: {file.path},
         message: veiculo.text,
       ),
+    );
+  }
+
+  pw.Widget _headerCell(String text, double width, pw.TextStyle style) {
+    return pw.Container(
+      width: width,
+      padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(),
+        color: PdfColors.indigo50,
+      ),
+      child: pw.Center(child: pw.Text(text, style: style)),
+    );
+  }
+
+  pw.Widget _dataCell(String text, double width, pw.TextStyle style) {
+    return pw.Container(
+      width: width,
+      padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      decoration: pw.BoxDecoration(border: pw.Border.all()),
+      child: pw.Center(child: pw.Text(text, style: style)),
     );
   }
 
