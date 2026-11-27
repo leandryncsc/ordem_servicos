@@ -23,6 +23,7 @@ class AppTheme {
     return ThemeData(
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.background,
+      // ignore: deprecated_member_use
       colorScheme: const ColorScheme.light(
         primary: AppColors.primary,
         onPrimary: Colors.white,
@@ -30,7 +31,9 @@ class AppTheme {
         onSecondary: Colors.white,
         error: AppColors.error,
         onError: Colors.white,
+        // ignore: deprecated_member_use
         background: AppColors.background,
+        // ignore: deprecated_member_use
         onBackground: AppColors.textPrimary,
         surface: AppColors.surface,
         onSurface: AppColors.textPrimary,
@@ -48,7 +51,7 @@ class AppTheme {
           letterSpacing: 1.2,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: 4,
         shadowColor: AppColors.cardShadow,
         shape: RoundedRectangleBorder(
@@ -89,7 +92,6 @@ class AppTheme {
         backgroundColor: AppColors.accent,
         foregroundColor: Colors.white,
         elevation: 6,
-        shape: CircleBorder(),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.divider,

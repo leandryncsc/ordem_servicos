@@ -1,5 +1,4 @@
 // ignore: implementation_imports
-import 'package:brasil_fields/src/interfaces/compoundable_formatter.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
